@@ -1,0 +1,241 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Quick Exit (weather disguise) palette — used only on /exit */
+@theme {
+  --color-qe-sky: #78a9c2;
+  --color-qe-ice: #b9e5f8;
+  --color-qe-blue: #72bde5;
+  --color-qe-ocean: #3b91bd;
+  --color-qe-navy: #075987;
+  --color-qe-border: #d9edf7;
+  --color-qe-text: #075477;
+  --color-qe-cyan: #45b9e8;
+  --color-qe-bolt: #ffd84d;
+}
+
+@theme inline {
+  --font-sans: var(--font-manrope), var(--font-ethiopic), system-ui, sans-serif;
+  --color-emergency: var(--emergency);
+  --color-emergency-foreground: var(--emergency-foreground);
+  --color-safe: var(--safe);
+  --color-safe-foreground: var(--safe-foreground);
+  --color-brand-rose: var(--brand-rose);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+:root {
+  color-scheme: light;
+  --text-scale: 1;
+  --background: #f1eeea;
+  --foreground: #241b1d;
+  --card: #faf8f6;
+  --card-foreground: #241b1d;
+  --popover: #faf8f6;
+  --popover-foreground: #241b1d;
+  --primary: #8f2947;
+  --primary-foreground: #faf8f6;
+  --brand-rose: #c77b85;
+  --secondary: #e5ded8;
+  --secondary-foreground: #7a1e3a;
+  --muted: #e5ded8;
+  --muted-foreground: #5c5052;
+  --accent: #e5ded8;
+  --accent-foreground: #241b1d;
+  --destructive: #7a1e3a;
+  --emergency: #7a1e3a;
+  --emergency-foreground: #faf8f6;
+  --safe: #3e6b57;
+  --safe-foreground: #faf8f6;
+  --border: #c9c1bb;
+  --input: #9c918c;
+  --ring: #8f2947;
+  --chart-1: #8f2947;
+  --chart-2: #c77b85;
+  --chart-3: #241b1d;
+  --chart-4: #9c918c;
+  --chart-5: #5c5052;
+  --radius: 1rem;
+}
+
+html.hc {
+  --background: #ffffff;
+  --foreground: #120c0e;
+  --card: #ffffff;
+  --card-foreground: #120c0e;
+  --popover: #ffffff;
+  --popover-foreground: #120c0e;
+  --muted: #f1eeea;
+  --muted-foreground: #2e2426;
+  --primary: #6b1a33;
+  --secondary: #f1eeea;
+  --secondary-foreground: #4f1226;
+  --accent-foreground: #120c0e;
+  --border: #241b1d;
+  --input: #241b1d;
+  --ring: #120c0e;
+  --emergency: #6b1a33;
+  --destructive: #6b1a33;
+  --safe: #1f4a37;
+  --brand-rose: #6b1a33;
+}
+/* Dark mode — warm charcoal with the DIMTS burgundy/rose lifted for contrast */
+html.dark {
+  color-scheme: dark;
+  --background: #171214;
+  --foreground: #f3ecee;
+  --card: #221a1d;
+  --card-foreground: #f3ecee;
+  --popover: #221a1d;
+  --popover-foreground: #f3ecee;
+  --primary: #e0899a;
+  --primary-foreground: #1a0d12;
+  --brand-rose: #e0899a;
+  --secondary: #33272b;
+  --secondary-foreground: #f2b8c4;
+  --muted: #2c2226;
+  --muted-foreground: #c4b6b9;
+  --accent: #33272b;
+  --accent-foreground: #f3ecee;
+  --destructive: #ef8f9f;
+  --emergency: #b8354f;
+  --emergency-foreground: #ffffff;
+  --safe: #7cc4a3;
+  --safe-foreground: #0f1f18;
+  --border: #44363b;
+  --input: #6e5c62;
+  --ring: #f2b8c4;
+  --chart-1: #e0899a;
+  --chart-2: #f2b8c4;
+  --chart-3: #f3ecee;
+  --chart-4: #8f7f84;
+  --chart-5: #c4b6b9;
+}
+html.dark.hc {
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0d0a0b;
+  --card-foreground: #ffffff;
+  --popover: #0d0a0b;
+  --popover-foreground: #ffffff;
+  --muted: #1a1416;
+  --muted-foreground: #ece4e6;
+  --primary: #ffb3c1;
+  --primary-foreground: #000000;
+  --secondary: #1a1416;
+  --secondary-foreground: #ffd1da;
+  --accent-foreground: #ffffff;
+  --border: #f3ecee;
+  --input: #f3ecee;
+  --ring: #ffffff;
+  --emergency: #c2304f;
+  --destructive: #ffb3c1;
+  --safe: #9fe3c2;
+  --brand-rose: #ffb3c1;
+}
+html.dark dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
+}
+
+html.hc :focus-visible { outline-width: 4px; outline-offset: 3px; }
+html.hc main a:not([class*='bg-']) { text-decoration: underline; text-underline-offset: 3px; }
+
+html { font-size: calc(100% * var(--text-scale)); }
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes wave {
+  from { transform: scale(0.3); opacity: 0.55; }
+  to { transform: scale(1); opacity: 0; }
+}
+.animate-wave { animation: wave 3s ease-out infinite; }
+
+@keyframes rise {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.animate-rise { animation: rise 0.5s ease-out both; }
+
+@keyframes page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-page-fade { animation: page-fade 300ms ease-out both; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+}
+.reveal[data-shown='true'] { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+}
+html.reduce-motion .reveal { opacity: 1; transform: none; }
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(36 27 29 / 0.55);
+  }
+}
