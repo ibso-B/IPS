@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Info, Loader2, LogOut, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { TrendChart } from '@/components/charts/trend-chart'
@@ -8,6 +8,7 @@ import { Badge, Button, Card, Field, PageHeader, SimBadge } from '@/components/u
 import { partnerLogin, partnerLogout } from '@/lib/auth'
 import { useT, type TKey } from '@/lib/i18n'
 import { useDb } from '@/lib/mock-db'
+import { supabase } from '@/lib/supabase'
 import type { NeedType } from '@/types'
 
 const REGIONS = ['Addis Ababa', 'Oromia', 'Amhara', 'Sidama', 'Tigray']
@@ -111,14 +112,43 @@ function Bars({ data }: { data: { label: string; value: number }[] }) {
   )
 }
 
+type Row = (typeof SEED)[number]
+
+/** Real alerts from Supabase (anonymised by the partner_rows() function; partners only). */
+function useLiveRows() {
+  const [live, setLive] = useState<Row[]>([])
+  useEffect(() => {
+    let cancelled = false
+    const load = () =>
+      supabase.rpc('partner_rows').then(({ data }) => {
+        if (cancelled || !data) return
+        setLive(
+          (data as { region: string; need: string; created_at: string; accepted: boolean; minutes: number | null }[]).map((r) => ({
+            region: r.region,
+            need: (NEEDS.includes(r.need as NeedType) ? r.need : 'emergency') as NeedType,
+            hour: new Date(r.created_at).getHours(),
+            accepted: r.accepted,
+            minutes: r.minutes ?? 0,
+            at: Date.parse(r.created_at),
+          })),
+        )
+      })
+    load()
+    const i = setInterval(load, 15000)
+    return () => {
+      cancelled = true
+      clearInterval(i)
+    }
+  }, [])
+  return live
+}
+
 function Dashboard() {
   const { t, lang } = useT()
-  const db = useDb()
+  const live = useLiveRows()
   const [region, setRegion] = useState('')
-  const rows = useMemo(() => {
-    const own = db.cases.map((c) => ({ region: c.region, need: c.need, hour: new Date(c.createdAt).getHours(), accepted: c.helpers.length > 0, minutes: c.acceptedAt ? Math.max(1, Math.round((c.acceptedAt - c.createdAt) / 60000)) : 0, at: c.createdAt }))
-    return [...own, ...SEED].filter((r) => !region || r.region === region)
-  }, [db.cases, region])
+  // Live rows first, then the sample history (marked "demo" on the page).
+  const rows = useMemo(() => [...live, ...SEED].filter((r) => !region || r.region === region), [live, region])
   const acc = rows.filter((r) => r.accepted)
   const avg = acc.length ? Math.round(acc.reduce((s, r) => s + r.minutes, 0) / acc.length) : 0
   const stats = [

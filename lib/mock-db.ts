@@ -4,18 +4,19 @@ import { useSyncExternalStore } from 'react'
 import type { DB } from '@/types'
 
 /*
- * Frontend-only mock persistence. Every lib/*.ts adapter reads and writes
- * through here so the backend team can swap each adapter for Supabase calls
- * without touching UI components.
+ * Local client store (cached in localStorage). The source of truth is Supabase:
+ * lib/sync.ts loads the signed-in user's data into this store, and the lib/*.ts
+ * adapters write to Supabase first and then update the store so the UI re-renders.
  */
 
-const KEY = 'dimts.db.v1'
+const KEY = 'dimts.db.v2'
 
 export const DEFAULT_DB: DB = {
   hydrated: false,
   settings: { lang: null, textScale: 1, highContrast: false, reduceMotion: false, disguise: false, voiceGuidance: false },
-  users: [{ id: 'u-demo', name: 'Hana', phone: '0911000000', password: 'password123' }],
+  users: [],
   sessionUserId: null,
+  services: null,
   partnerSession: false,
   contacts: [],
   permissions: { location: 'unknown', mic: 'unknown' },
@@ -31,6 +32,8 @@ const listeners = new Set<() => void>()
 function load(): DB {
   if (cache) return cache
   try {
+    // Drop the old mock store (demo users and passwords) from before Supabase.
+    localStorage.removeItem('dimts.db.v1')
     const raw = localStorage.getItem(KEY)
     const parsed = raw ? (JSON.parse(raw) as Partial<DB>) : {}
     cache = {

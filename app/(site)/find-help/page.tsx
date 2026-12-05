@@ -8,6 +8,7 @@ import { directionsUrl, formatDistance } from '@/lib/distance'
 import { LANGS, useT, type TKey } from '@/lib/i18n'
 import { requestLocation } from '@/lib/permissions'
 import { rankServices, WOREDAS, type RankedService } from '@/lib/services'
+import { useDb } from '@/lib/mock-db'
 import { cn } from '@/lib/utils'
 import type { NeedType } from '@/types'
 
@@ -85,7 +86,8 @@ export default function FindHelpPage() {
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState(NO_FILTERS)
   const [sort, setSort] = useState<'best' | 'near'>('best')
-  const results = useMemo(() => rankServices({ category, origin, lang, query, filters, sort }), [category, origin, lang, query, filters, sort])
+  const { services } = useDb()
+  const results = useMemo(() => rankServices({ list: services ?? undefined, category, origin, lang, query, filters, sort }), [services, category, origin, lang, query, filters, sort])
 
   const filterDefs: { k: keyof typeof NO_FILTERS; label: string }[] = [
     { k: 'openNow', label: t('fh.openNow') },

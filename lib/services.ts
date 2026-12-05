@@ -1,7 +1,7 @@
 import type { Lang, NeedType, Service } from '@/types'
 import { haversineKm } from './distance'
 
-// SAMPLE, UNVERIFIED listings for the demo. Names and numbers are placeholders — not real partners.
+// Fallback SAMPLE listings, used only if the Supabase `services` table can't be loaded (see lib/sync.ts).
 export const SERVICES: Service[] = [
   { id: 's1', name: 'Bole Sample Police Women & Children Desk', category: 'emergency', area: 'Bole', lat: 8.996, lng: 38.787, phone: '+251 11 000 0101', languages: ['am', 'en'], accessible: true, hours: '24h', tags: ['police'] },
   { id: 's2', name: 'Arada Sample Police Station', category: 'emergency', area: 'Arada', lat: 9.036, lng: 38.752, phone: '+251 11 000 0102', languages: ['am', 'om'], accessible: false, hours: '24h', tags: ['police'] },
@@ -42,6 +42,7 @@ export type RankedService = Service & { distanceKm: number | null; open: boolean
  * accessible (+1), and closeness (up to +3, fading over 10 km).
  */
 export function rankServices(opts: {
+  list?: Service[]
   category: NeedType
   origin: { lat: number; lng: number } | null
   lang: Lang
@@ -50,7 +51,7 @@ export function rankServices(opts: {
   sort: 'best' | 'near'
 }): RankedService[] {
   const q = opts.query.trim().toLowerCase()
-  return SERVICES.filter((s) => s.category === opts.category)
+  return (opts.list ?? SERVICES).filter((s) => s.category === opts.category)
     .map((s) => {
       const distanceKm = opts.origin ? haversineKm(opts.origin, s) : null
       const open = isOpen(s)

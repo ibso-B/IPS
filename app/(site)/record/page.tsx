@@ -23,11 +23,15 @@ function Record() {
   const param = useSearchParams().get('case')
   const [agree, setAgree] = useState(false)
   const [askConsent, setAskConsent] = useState(false)
-  const allowRecording = () => {
+  const allowRecording = async () => {
     setAskConsent(false)
-    const code = target || createStandaloneCase()
-    setTarget(code)
-    startRecording(code)
+    try {
+      const code = target || (await createStandaloneCase())
+      setTarget(code)
+      await startRecording(code)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e))
+    }
   }
   const declineRecording = () => {
     setAskConsent(false)

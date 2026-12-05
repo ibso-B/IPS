@@ -1,10 +1,35 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { uid, updateDb } from './mock-db'
+import { getDb, uid, updateDb } from './mock-db'
+import { currentUserId, supabase } from './supabase'
 
-// Consent-only audio recording. Upload is simulated; the backend will store the blob
-// in a private Supabase Storage bucket and compute the SHA-256 hash + timestamp.
+// Consent-only audio recording. On stop, the audio goes to the private Supabase Storage
+// bucket "recordings" (folder = user id), with a SHA-256 hash and timestamps in the recordings table.
+
+async function sha256(blob: Blob) {
+  const h = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Uploads the audio; returns the recordings row id, or null if it could not be stored. */
+async function upload(blob: Blob, caseCode: string, fileName: string, startedAt: number) {
+  const alertId = getDb().cases.find((c) => c.code === caseCode)?.id
+  const userId = await currentUserId()
+  if (!alertId || !userId || blob.size === 0) return null
+  const path = `${userId}/${fileName}`
+  const { error } = await supabase.storage.from('recordings').upload(path, blob, { contentType: blob.type || 'audio/webm' })
+  if (error) {
+    console.error('Audio upload failed:', error.message)
+    return null
+  }
+  const { data } = await supabase
+    .from('recordings')
+    .insert({ alert_id: alertId, file_path: path, sha256: await sha256(blob), started_at: new Date(startedAt).toISOString(), ended_at: new Date().toISOString() })
+    .select('id')
+    .single()
+  return data?.id ?? null
+}
 
 type RecState = { status: 'idle' | 'recording' | 'uploading'; startedAt: number | null; caseCode: string | null; simulated: boolean }
 
@@ -42,30 +67,30 @@ export function stopActiveRecording(): Promise<string | null> {
   const id = uid()
   set({ status: 'uploading' })
 
-  const finish = () => {
+  const finish = async () => {
     stream?.getTracks().forEach((t) => t.stop())
     stream = null
-    if (chunks.length) playbackUrls.set(id, URL.createObjectURL(new Blob(chunks, { type: recorder?.mimeType || 'audio/webm' })))
+    const blob = chunks.length ? new Blob(chunks, { type: recorder?.mimeType || 'audio/webm' }) : null
     recorder = null
-    return new Promise<string>((resolve) =>
-      setTimeout(() => {
-        const ts = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)
-        updateDb((d) => {
-          d.recordings.unshift({
-            id,
-            caseCode,
-            createdAt: Date.now(),
-            durationSec,
-            fileName: `${caseCode}_${ts}.webm`,
-            simulated,
-            share: 'private',
-            history: [{ at: Date.now(), event: 'recorded' }],
-          })
-        })
-        set({ status: 'idle', startedAt: null, caseCode: null })
-        resolve(caseCode)
-      }, 1500),
-    )
+    const ts = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)
+    const fileName = `${caseCode}_${ts}.webm`
+    const storedId = blob && !simulated ? await upload(blob, caseCode, fileName, startedAt ?? Date.now()).catch(() => null) : null
+    const recId = storedId ?? id
+    if (blob) playbackUrls.set(recId, URL.createObjectURL(blob))
+    updateDb((d) => {
+      d.recordings.unshift({
+        id: recId,
+        caseCode,
+        createdAt: Date.now(),
+        durationSec,
+        fileName,
+        simulated: simulated || !storedId,
+        share: 'private',
+        history: [{ at: Date.now(), event: 'recorded' }],
+      })
+    })
+    set({ status: 'idle', startedAt: null, caseCode: null })
+    return caseCode
   }
 
   if (recorder && recorder.state !== 'inactive') {

@@ -17,7 +17,6 @@ function LanguageInner() {
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-6 py-6">
       <div className="flex flex-col gap-2 text-center">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-primary text-3xl font-extrabold text-primary-foreground">ድ</span>
         <h1 className="text-3xl font-extrabold text-balance">{d['lang.title']}</h1>
         <p className="leading-relaxed text-muted-foreground">{d['lang.subtitle']}</p>
       </div>
@@ -47,6 +46,7 @@ function LanguageInner() {
         size="lg"
         onClick={() => {
           setLang(pick)
+          sessionStorage.setItem('dimts.langChosen', '1')
           router.replace(next && next !== '/language' ? next : '/')
         }}
       >

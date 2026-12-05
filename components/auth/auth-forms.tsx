@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
-import { Info, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, Card, Field } from '@/components/ui/kit'
 import { login, normalizePhone, register, requestPasswordReset } from '@/lib/auth'
@@ -23,16 +23,6 @@ function Shell({ title, subtitle, children }: { title: string; subtitle: string;
       </div>
       <Card className="p-6">{children}</Card>
     </div>
-  )
-}
-
-function DemoNote({ k }: { k: TKey }) {
-  const { t } = useT()
-  return (
-    <p className="flex items-start gap-2 rounded-xl bg-secondary p-3 text-sm leading-relaxed text-secondary-foreground">
-      <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      {t(k)}
-    </p>
   )
 }
 
@@ -57,7 +47,10 @@ export function RegisterForm() {
     setBusy(true)
     const r = await register(f)
     setBusy(false)
-    if (!r.ok) return setErr(r.error === 'emailExists' ? { email: 'auth.emailExists' } : { phone: 'auth.exists' })
+    if (!r.ok) {
+      if (r.error === 'emailExists') return setErr({ email: 'auth.emailExists' })
+      return void toast.error(r.message ?? 'Something went wrong. Please try again.')
+    }
     toast.success(t('auth.created'))
     router.push('/setup')
   }
@@ -95,18 +88,18 @@ export function LoginForm() {
   const { t } = useT()
   const router = useRouter()
   const next = useSearchParams().get('next')
-  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [err, setErr] = useState<{ phone?: TKey | null; password?: TKey | null; form?: TKey | null }>({})
+  const [err, setErr] = useState<{ email?: TKey | null; password?: TKey | null; form?: TKey | null }>({})
   const [busy, setBusy] = useState(false)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const n = { phone: !phone ? ('val.required' as TKey) : !validPhone(phone) ? ('val.phone' as TKey) : null, password: !password ? ('val.required' as TKey) : null }
+    const n = { email: !email.trim() ? ('val.required' as TKey) : !validEmail(email) ? ('val.email' as TKey) : null, password: !password ? ('val.required' as TKey) : null }
     setErr(n)
-    if (n.phone || n.password) return
+    if (n.email || n.password) return
     setBusy(true)
-    const r = await login(phone, password)
+    const r = await login(email, password)
     setBusy(false)
     if (!r.ok) return setErr({ form: 'auth.invalid' })
     toast.success(t('auth.welcome', { name: r.name }))
@@ -116,13 +109,12 @@ export function LoginForm() {
   return (
     <Shell title={t('auth.loginTitle')} subtitle={t('auth.loginSubtitle')}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <DemoNote k="auth.demoNote" />
         {err.form && (
           <p role="alert" className="rounded-xl bg-emergency/10 p-3 text-sm font-semibold text-emergency">
             {t(err.form)}
           </p>
         )}
-        <Field label={t('auth.phone')} hint={t('auth.phoneHint')} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={err.phone && t(err.phone)} />
+        <Field label={t('auth.email')} type="email" inputMode="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} error={err.email && t(err.email)} />
         <Field label={t('auth.password')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={err.password && t(err.password)} />
         <Link href="/forgot-password" className="-mt-2 w-fit text-sm font-bold text-primary underline-offset-4 hover:underline">
           {t('auth.forgot')}
@@ -144,17 +136,17 @@ export function LoginForm() {
 
 export function ForgotForm() {
   const { t } = useT()
-  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
   const [err, setErr] = useState<TKey | null>(null)
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const v = !phone ? 'val.required' : !validPhone(phone) ? 'val.phone' : null
+    const v = !email.trim() ? 'val.required' : !validEmail(email) ? 'val.email' : null
     setErr(v)
     if (v) return
     setBusy(true)
-    await requestPasswordReset(phone)
+    await requestPasswordReset(email)
     setBusy(false)
     setSent(true)
   }
@@ -166,7 +158,7 @@ export function ForgotForm() {
             {t('auth.resetSent')}
           </p>
         )}
-        <Field label={t('auth.phone')} hint={t('auth.phoneHint')} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={err && t(err)} />
+        <Field label={t('auth.email')} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={err && t(err)} />
         <Button type="submit" size="lg" disabled={busy}>
           {busy && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
           {t('auth.sendReset')}

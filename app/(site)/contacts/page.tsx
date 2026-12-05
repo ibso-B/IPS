@@ -24,13 +24,9 @@ function ContactForm({ initial, onDone }: { initial?: Contact; onDone: () => voi
         const n = { name: f.name.trim().length < 2 ? ('val.name' as TKey) : null, phone: !f.phone ? ('val.required' as TKey) : !validPhone(f.phone) ? ('val.phone' as TKey) : null }
         setErr(n)
         if (n.name || n.phone) return
-        if (initial) {
-          updateContact(initial.id, f)
-          toast.success(t('contacts.updated'))
-        } else {
-          addContact(f)
-          toast.success(t('contacts.added'))
-        }
+        const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : String(e))
+        if (initial) updateContact(initial.id, f).then(() => toast.success(t('contacts.updated')), fail)
+        else addContact(f).then(() => toast.success(t('contacts.added')), fail)
         onDone()
       }}
     >
@@ -103,7 +99,7 @@ function Contacts() {
         open={!!removing}
         onClose={() => setRemoving(null)}
         onConfirm={() => {
-          if (removing) removeContact(removing.id)
+          if (removing) removeContact(removing.id).catch((e) => toast.error(e instanceof Error ? e.message : String(e)))
           toast(t('contacts.removed'))
         }}
         title={t('contacts.removeTitle')}

@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils'
 import { announce } from '@/lib/a11y'
 import type { AlertCase, NeedType } from '@/types'
 
-type Phase = 'idle' | 'countdown' | 'audience' | 'created'
+type Phase = 'idle' | 'countdown' | 'audience' | 'sending' | 'created'
 const COUNTDOWN = 5
 const AUTO_SEND = 10
 
@@ -188,12 +188,6 @@ function Progress({ c }: { c: AlertCase }) {
     if (c.audience.community && db.permissions.location === 'granted') startTracking()
   }, [c.audience.community, db.permissions.location])
 
-  useEffect(() => {
-    if (!c.audience.community || accepted) return
-    const id = setTimeout(() => simulateAccept(c.code), 22_000)
-    return () => clearTimeout(id)
-  }, [c.code, c.audience.community, accepted])
-
   const firstHelper = c.helpers[0]?.name
   useEffect(() => {
     if (firstHelper) announce(`${t('sos.helpComing')}. ${t('sos.accepted', { name: firstHelper })}`, 'assertive')
@@ -344,8 +338,11 @@ function Progress({ c }: { c: AlertCase }) {
         onClose={() => setEndOpen(false)}
         onConfirm={() => {
           closeAlert(c.code)
-          toast.success(t('sos.ended'))
-          announce(t('sos.ended'))
+            .then(() => {
+              toast.success(t('sos.ended'))
+              announce(t('sos.ended'))
+            })
+            .catch((e) => toast.error(e instanceof Error ? e.message : String(e)))
         }}
         title={t('sos.endTitle')}
         description={t('sos.endDesc')}
@@ -386,6 +383,7 @@ export function SosFlow() {
   const [endedCode, setEndedCode] = useState<string | null>(null)
   const active = db.cases.find((c) => c.status === 'active' && c.ownedByMe)
   const prevActive = useRef<string | null>(null)
+  const sending = useRef(false)
 
   useEffect(() => {
     if (params.get('start') === '1' && !active) {
@@ -417,14 +415,33 @@ export function SosFlow() {
   const toAudience = useCallback(() => setPhase('audience'), [])
 
   if (phase === 'countdown') return <Countdown onDone={toAudience} onCancel={cancel} />
+  if (phase === 'sending')
+    return (
+      <Card className="mx-auto flex w-full max-w-md flex-col items-center gap-4 py-10 text-center">
+        <Loader2 className="size-10 animate-spin text-primary" aria-hidden="true" />
+        <p className="font-bold">{t('sos.searching')}</p>
+      </Card>
+    )
   if (phase === 'audience')
     return (
       <Audience
         onCancel={cancel}
         onSend={(need, audience) => {
-          const c = createAlert({ need, audience, region: 'Addis Ababa' })
-          setCode(c)
-          setPhase('created')
+          if (sending.current) return
+          sending.current = true
+          setPhase('sending')
+          createAlert({ need, audience, region: 'Addis Ababa' })
+            .then((c) => {
+              setCode(c)
+              setPhase('created')
+            })
+            .catch((e) => {
+              toast.error(e instanceof Error ? e.message : String(e))
+              setPhase('idle')
+            })
+            .finally(() => {
+              sending.current = false
+            })
         }}
       />
     )

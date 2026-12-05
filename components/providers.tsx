@@ -7,6 +7,7 @@ import { onAnnounce } from '@/lib/a11y'
 import { useT } from '@/lib/i18n'
 import { useDb } from '@/lib/mock-db'
 import { useTheme } from '@/lib/theme'
+import { SupabaseSync } from './supabase-sync'
 
 function LiveRegion() {
   const [polite, setPolite] = useState('')
@@ -51,6 +52,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <SupabaseSync />
       {children}
       <LiveRegion />
       {!onExit && <Toaster theme={theme} position="top-center" richColors closeButton toastOptions={{ className: 'font-sans' }} />}

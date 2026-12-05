@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import {
+  ArrowLeft,
   BookOpen,
   Building2,
   FolderLock,
@@ -34,6 +35,7 @@ import { LanguageSelect } from './language-select'
 import { ThemeToggle } from './theme-toggle'
 import { useDb } from '@/lib/mock-db'
 import { logout } from '@/lib/auth'
+import { LinkButton } from '@/components/ui/kit'
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   const { t, disguise } = useT()
@@ -181,6 +183,22 @@ function ActiveAlertBanner() {
   )
 }
 
+/** Go back one page; if there is no history (opened from a link), go to the home page. */
+function BackButton() {
+  const { t } = useT()
+  const router = useRouter()
+  return (
+    <button
+      type="button"
+      onClick={() => (window.history.length > 1 ? router.back() : router.push('/'))}
+      className="mb-4 -ml-2 flex min-h-11 items-center gap-2 rounded-xl px-2 font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+    >
+      <ArrowLeft className="size-5" aria-hidden="true" />
+      {t('common.back')}
+    </button>
+  )
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useT()
   const db = useDb()
@@ -190,8 +208,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
-    if (db.hydrated && !db.settings.lang && path !== '/language') router.replace(`/language?next=${encodeURIComponent(path)}`)
+    if (!db.hydrated || path === '/language' || path === '/exit') return
+    // The language screen is the first page each time the app is opened (once per browser tab).
+    const chosen = sessionStorage.getItem('dimts.langChosen') === '1'
+    // Never delay SOS once a language was picked before.
+    if (!db.settings.lang || (!chosen && !path.startsWith('/sos'))) router.replace(`/language?next=${encodeURIComponent(path)}`)
   }, [db.hydrated, db.settings.lang, path, router])
+
+  if (path === '/language')
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <header className="mx-auto flex h-20 w-full max-w-6xl items-center px-4">
+          <Logo />
+          <div className="ml-auto">
+            <QuickExit />
+          </div>
+        </header>
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
+      </div>
+    )
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -220,10 +257,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <AccessibilityMenu />
             <QuickExit />
             <ThemeToggle />
+            {db.hydrated && !db.sessionUserId && path !== '/login' && path !== '/register' && (
+              <>
+                <LinkButton href="/login" variant="outline" size="md" className="hidden sm:inline-flex">
+                  {t('nav.login')}
+                </LinkButton>
+                <LinkButton href="/register" size="md">
+                  {t('landing.start')}
+                </LinkButton>
+              </>
+            )}
           </div>
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-6 md:pt-10 lg:px-8">
+        {path !== '/' && <BackButton />}
         <div key={path} className="animate-page-fade">
           {children}
         </div>

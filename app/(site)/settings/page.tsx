@@ -60,7 +60,8 @@ export default function SettingsPage() {
       <ConfirmModal
         open={reset}
         onClose={() => setReset(false)}
-        onConfirm={() => {
+        onConfirm={async () => {
+          await logout()
           resetDb()
           toast(t('set.resetDone'))
           router.push('/language')

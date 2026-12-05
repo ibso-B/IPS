@@ -40,19 +40,16 @@ export default function LandingPage() {
           <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">{t('landing.title')}</h1>
           <p className="max-w-[65ch] text-lg leading-relaxed text-muted-foreground text-pretty">{t('landing.subtitle')}</p>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
-            {authed ? (
-              <LinkButton href="/dashboard" size="lg">
+            <LinkButton href="/register" size="lg">
+              {t('landing.start')}
+            </LinkButton>
+            <LinkButton href="/login" size="lg" variant="outline">
+              {t('nav.login')}
+            </LinkButton>
+            {authed && (
+              <LinkButton href="/dashboard" size="lg" variant="outline">
                 {t('nav.dashboard')}
               </LinkButton>
-            ) : (
-              <>
-                <LinkButton href="/register" size="lg">
-                  {t('landing.start')}
-                </LinkButton>
-                <LinkButton href="/login" size="lg" variant="outline">
-                  {t('landing.haveAccount')}
-                </LinkButton>
-              </>
             )}
             <LinkButton href="/ussd" size="lg" variant="ghost">
               <Smartphone className="size-5" aria-hidden="true" />

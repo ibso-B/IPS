@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bike, Bell, Footprints, MapPin, Navigation, Phone, Flag, EyeOff, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { AuthGuard } from '@/components/layout/auth-guard'
 import { NEED_ICON } from '@/components/sos/sos-flow'
 import { Badge, Button, Card, ConfirmModal, EmptyState, PageHeader, SimBadge, Switch, btn } from '@/components/ui/kit'
-import { acceptNearby, closeNearby, setAvailability, setTravelMode, simulateIncomingAlert, touchLocation } from '@/lib/community'
+import { acceptNearby, closeNearby, setAvailability, setTravelMode, touchLocation } from '@/lib/community'
 import { directionsUrl, etaMinutes, formatDistance } from '@/lib/distance'
 import { useT, type TKey } from '@/lib/i18n'
 import { useDb } from '@/lib/mock-db'
@@ -103,19 +103,6 @@ function Community() {
   const db = useDb()
   const { community } = db
   const [confirm, setConfirm] = useState<NearbyAlert | null>(null)
-  const seeded = useRef(false)
-
-  useEffect(() => {
-    if (!community.available) return
-    if (!seeded.current && community.nearby.filter((n) => n.status === 'open').length === 0) {
-      seeded.current = true
-      const id = setTimeout(() => {
-        simulateIncomingAlert()
-        toast(t('comm.newAlert'))
-      }, 4000)
-      return () => clearTimeout(id)
-    }
-  }, [community.available, community.nearby, t])
 
   useEffect(() => {
     if (!community.available || db.permissions.location !== 'granted') return
@@ -165,14 +152,8 @@ function Community() {
 
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          {t('comm.nearby')} <SimBadge />
+          {t('comm.nearby')}
         </h2>
-        {community.available && (
-          <Button variant="secondary" size="sm" onClick={() => simulateIncomingAlert()}>
-            <Bell className="size-4" aria-hidden="true" />
-            {t('comm.demoIncoming')}
-          </Button>
-        )}
       </div>
       {!community.available ? (
         <EmptyState icon={<Bell className="size-7" />} title={t('comm.offState')} />
@@ -190,7 +171,7 @@ function Community() {
       <ConfirmModal
         open={!!confirm}
         onClose={() => setConfirm(null)}
-        onConfirm={() => confirm && acceptNearby(confirm.id)}
+        onConfirm={() => confirm && acceptNearby(confirm.id).catch((e) => toast.error(e instanceof Error ? e.message : String(e)))}
         title={t('comm.acceptTitle')}
         description={t('comm.acceptDesc')}
         confirmLabel={t('comm.accept')}

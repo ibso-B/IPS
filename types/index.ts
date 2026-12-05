@@ -25,6 +25,8 @@ export interface Helper {
 }
 
 export interface AlertCase {
+  /** Supabase alerts.id */
+  id?: string
   code: string
   createdAt: number
   status: 'active' | 'closed'
@@ -94,6 +96,8 @@ export interface DB {
   settings: Settings
   users: Profile[]
   sessionUserId: string | null
+  /** Services loaded from Supabase; null until loaded (falls back to the built-in sample list). */
+  services: Service[] | null
   partnerSession: boolean
   contacts: Contact[]
   permissions: { location: PermissionState; mic: PermissionState }
