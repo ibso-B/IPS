@@ -3,16 +3,16 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Building2, Check, Copy, HeartHandshake, Loader2, MapPin, Mic, Scale, Home, ShieldAlert, Stethoscope, Users } from 'lucide-react'
+import { Building2, Check, Copy, HeartHandshake, Loader2, MapPin, Mic, Phone, Scale, Home, ShieldAlert, Stethoscope, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { SosButton } from './sos-button'
 import { SoundTrigger } from './sound-trigger'
-import { Badge, Button, Card, ConfirmModal, LinkButton, SimBadge } from '@/components/ui/kit'
+import { Badge, Button, Card, ConfirmModal, LinkButton, SimBadge, btn } from '@/components/ui/kit'
 import { closeAlert, createAlert, MAX_RADIUS_M, notifiedFor, radiusAt, simulateAccept, WAVE_MS } from '@/lib/alerts'
 import { etaMinutes } from '@/lib/distance'
 import { useT, type TKey } from '@/lib/i18n'
 import { useDb } from '@/lib/mock-db'
-import { startTracking, stopTracking, useTracking } from '@/lib/tracking'
+import { getRawPosition, startTracking, stopTracking, useTracking } from '@/lib/tracking'
 import { startRecording, stopActiveRecording, useRecorder } from '@/lib/recordings'
 import { cn } from '@/lib/utils'
 import { announce } from '@/lib/a11y'
@@ -168,6 +168,35 @@ export function CodeChip({ code, big }: { code: string; big?: boolean }) {
   )
 }
 
+/** Free, works on any phone: opens the SMS app with a ready message, and a one-tap police call. */
+function NotifyOutside({ c }: { c: AlertCase }) {
+  const { t } = useT()
+  const db = useDb()
+  const track = useTracking()
+  const phones = db.contacts.map((x) => x.phone.replace(/[^\d+]/g, '')).filter(Boolean)
+  const pos = getRawPosition() ?? track.position
+  const link = pos ? `https://maps.google.com/?q=${pos.lat.toFixed(5)},${pos.lng.toFixed(5)}` : '-'
+  const body = encodeURIComponent(t('sos.smsBody', { link, code: c.code }))
+  // iPhone uses "&body=", Android uses "?body=".
+  const ios = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent)
+  const smsHref = `sms:${phones.join(',')}${ios ? '&' : '?'}body=${body}`
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="font-bold">{t('sos.notifyNow')}</h2>
+      {c.audience.trusted && phones.length > 0 && (
+        <a href={smsHref} className={btn('primary')}>
+          <Users className="size-5" aria-hidden="true" />
+          {t('sos.smsContacts')}
+        </a>
+      )}
+      <a href="tel:991" className={btn('outline')}>
+        <Phone className="size-5" aria-hidden="true" />
+        {t('sos.callPolice')}
+      </a>
+    </Card>
+  )
+}
+
 function Progress({ c }: { c: AlertCase }) {
   const { t } = useT()
   const db = useDb()
@@ -272,6 +301,7 @@ function Progress({ c }: { c: AlertCase }) {
               <span className="font-semibold">{t('sos.searching')}</span>
             </Card>
           )}
+          <NotifyOutside c={c} />
           <Button variant="secondary" onClick={() => simulateAccept(c.code)}>
             {t('sos.simulateAccept')}
           </Button>

@@ -598,4 +598,13 @@ export const om: Record<TKey, string> = {
   'exit.rain': 'Carraa roobaa',
   'exit.updated': 'Amma haaromfame',
   'exit.storm': 'Bubbee galgalaa',
+  'sos.notifyNow': 'Namoota appii alaa jiraniif beeksisi',
+  'sos.smsContacts': 'Namoota amanamoo ergaa ergi',
+  'sos.smsBody': 'DIMTS SOS: Gargaarsa nan barbaada. Bakki ani jiru: {link} (dhimma {code})',
+  'sos.callPolice': 'Poolisii bilbili (991)',
+  'comm.pushOn': 'Beeksisni banaadha: DIMTS cufamullee akeekkachiisni sii dhufa.',
+  'comm.pushOff': 'DIMTS cufamullee akeekkachiisa dhihoo beeksisaan argadhu.',
+  'comm.pushEnable': 'Beeksisa bani',
+  'comm.pushDenied': 'Beeksisni dhorkameera. Mallattoo cufaa teessoo bira jiru irraa hayyami.',
+  'comm.pushIos': 'iPhone irratti: Share tuqi, achiis "Add to Home Screen", DIMTS achi irraa banii beeksisa bani.',
 }

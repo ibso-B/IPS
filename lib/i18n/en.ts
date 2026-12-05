@@ -596,6 +596,15 @@ export const en = {
   'exit.rain': 'Chance of rain',
   'exit.updated': 'Updated just now',
   'exit.storm': 'Afternoon storms',
+  'sos.notifyNow': 'Tell people outside the app',
+  'sos.smsContacts': 'Text my trusted contacts',
+  'sos.smsBody': 'DIMTS SOS: I need help. My location: {link} (case {code})',
+  'sos.callPolice': 'Call police (991)',
+  'comm.pushOn': 'Notifications on: you will be alerted even when DIMTS is closed.',
+  'comm.pushOff': 'Get a notification for nearby alerts even when DIMTS is closed.',
+  'comm.pushEnable': 'Turn on notifications',
+  'comm.pushDenied': 'Notifications are blocked. Allow them from the lock icon next to the address bar.',
+  'comm.pushIos': 'On iPhone: tap Share, then "Add to Home Screen", open DIMTS from there and turn on notifications.',
 }
 
 export type TKey = keyof typeof en

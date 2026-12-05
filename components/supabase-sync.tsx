@@ -5,6 +5,7 @@ import { resumeActiveAlert } from '@/lib/alerts'
 import { startCommunity, stopCommunity } from '@/lib/community'
 import { useDb } from '@/lib/mock-db'
 import { initSync } from '@/lib/sync'
+import { registerServiceWorker } from '@/lib/push'
 
 /** Connects the app to Supabase once, and runs helper location sharing while "available" is on. */
 export function SupabaseSync() {
@@ -13,6 +14,7 @@ export function SupabaseSync() {
   useEffect(() => {
     initSync()
     resumeActiveAlert()
+    registerServiceWorker()
   }, [])
 
   useEffect(() => {

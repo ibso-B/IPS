@@ -598,4 +598,13 @@ export const am: Record<TKey, string> = {
   'exit.rain': 'የዝናብ ዕድል',
   'exit.updated': 'አሁን ተዘምኗል',
   'exit.storm': 'ከሰዓት በኋላ ነጎድጓድ',
+  'sos.notifyNow': 'ከመተግበሪያው ውጭ ላሉ ሰዎች ያሳውቁ',
+  'sos.smsContacts': 'ለታመኑ ሰዎች መልዕክት ላክ',
+  'sos.smsBody': 'ድምፅ SOS፦ እርዳታ እፈልጋለሁ። ያለሁበት ቦታ፦ {link} (ጉዳይ {code})',
+  'sos.callPolice': 'ለፖሊስ ደውል (991)',
+  'comm.pushOn': 'ማሳወቂያ በርቷል፦ ድምፅ ቢዘጋም ማንቂያ ይደርስዎታል።',
+  'comm.pushOff': 'ድምፅ ቢዘጋም በአቅራቢያ ላሉ ማንቂያዎች ማሳወቂያ ያግኙ።',
+  'comm.pushEnable': 'ማሳወቂያ አብራ',
+  'comm.pushDenied': 'ማሳወቂያዎች ታግደዋል። ከአድራሻ አሞሌው አጠገብ ባለው የመቆለፊያ ምልክት ይፍቀዱ።',
+  'comm.pushIos': 'በአይፎን፦ Share ይንኩ፣ ከዚያ "Add to Home Screen"፣ ድምፅን ከዚያ ከፍተው ማሳወቂያ ያብሩ።',
 }

@@ -11,6 +11,7 @@ import { directionsUrl, etaMinutes, formatDistance } from '@/lib/distance'
 import { useT, type TKey } from '@/lib/i18n'
 import { useDb } from '@/lib/mock-db'
 import { requestLocation } from '@/lib/permissions'
+import { enablePush, pushSupported } from '@/lib/push'
 import { cn } from '@/lib/utils'
 import type { NearbyAlert } from '@/types'
 
@@ -98,6 +99,57 @@ function AlertCard({ a, onAccept }: { a: NearbyAlert; onAccept: () => void }) {
   )
 }
 
+/** Shows whether this phone will get alerts while the app is closed, with a button to turn it on. */
+function PushStatus() {
+  const { t } = useT()
+  const [state, setState] = useState<'on' | 'off' | 'denied' | 'ios' | 'unsupported' | null>(null)
+
+  useEffect(() => {
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    const standalone = window.matchMedia('(display-mode: standalone)').matches
+    const next = !pushSupported()
+      ? ios && !standalone
+        ? 'ios'
+        : 'unsupported'
+      : Notification.permission === 'granted'
+        ? 'on'
+        : Notification.permission === 'denied'
+          ? 'denied'
+          : 'off'
+    const id = setTimeout(() => setState(next), 0)
+    return () => clearTimeout(id)
+  }, [])
+
+  // Re-save the subscription for this account (cheap; keeps it fresh after sign-in on a shared phone).
+  useEffect(() => {
+    if (state === 'on') enablePush()
+  }, [state])
+
+  if (!state || state === 'unsupported') return null
+  return (
+    <div className={cn('flex flex-col gap-2 rounded-xl p-3 text-sm', state === 'on' ? 'bg-safe/10' : 'bg-secondary text-secondary-foreground')}>
+      <p className="flex items-start gap-2">
+        <Bell className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {t(state === 'on' ? 'comm.pushOn' : state === 'denied' ? 'comm.pushDenied' : state === 'ios' ? 'comm.pushIos' : 'comm.pushOff')}
+      </p>
+      {state === 'off' && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="w-fit"
+          onClick={async () => {
+            const r = await enablePush()
+            setState(r === 'on' ? 'on' : r === 'denied' ? 'denied' : 'off')
+            if (r === 'error') toast.error('Could not turn on notifications. Try again.')
+          }}
+        >
+          {t('comm.pushEnable')}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 function Community() {
   const { t } = useT()
   const db = useDb()
@@ -118,12 +170,16 @@ function Community() {
         <Switch
           checked={community.available}
           onChange={async (v) => {
+            // Ask for notifications first, while the tap still counts as a user action.
+            const push = v ? enablePush() : null
             setAvailability(v)
             if (v && db.permissions.location === 'unknown') await requestLocation()
+            if (push) await push
           }}
           label={t('comm.available')}
           description={t('comm.availableDesc')}
         />
+        {community.available && <PushStatus />}
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 font-semibold">{t('comm.mode')}</legend>
           <div className="grid grid-cols-2 gap-2">
