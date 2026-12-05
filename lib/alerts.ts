@@ -31,7 +31,8 @@ export async function createAlert(input: { need: NeedType; audience: AlertCase['
   const userId = await currentUserId()
   if (!userId) throw new Error('Please sign in again.')
 
-  const loc = await requestLocation()
+  // Never let the location prompt hold up an SOS: send after 6 s without it (location is added later).
+  const loc = await Promise.race([requestLocation(), new Promise<{ coords?: undefined }>((r) => setTimeout(() => r({}), 6000))])
   const pos = loc.coords ?? null
   const code = generateCaseCode()
 

@@ -77,6 +77,7 @@ export function stopCommunity() {
   comm = null
 }
 
+const STALE_MS = 3 * 60 * 60 * 1000 // 3 hours
 let refreshing = false
 async function refreshNearby() {
   const me = getDb().sessionUserId
@@ -87,6 +88,8 @@ async function refreshNearby() {
       .from('alerts')
       .select('id, survivor_id, case_code, need, approx_lat, approx_lng, current_radius, created_at')
       .eq('status', 'active')
+      // Ignore alerts left open by mistake (tab closed without "I'm safe").
+      .gte('created_at', new Date(Date.now() - STALE_MS).toISOString())
     const rows = data ?? []
     const prev = getDb().community.nearby
     const acceptedIds = prev.filter((n) => n.status === 'accepted').map((n) => n.id)
