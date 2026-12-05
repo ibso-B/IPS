@@ -89,6 +89,8 @@ export interface Settings {
   reduceMotion: boolean
   disguise: boolean
   voiceGuidance: boolean
+  /** Chosen by hand when location is off: used as the alert's approximate area. */
+  homeWoreda?: string | null
 }
 
 export interface DB {

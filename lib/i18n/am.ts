@@ -171,7 +171,7 @@ export const am: Record<TKey, string> = {
   'setup.micDenied': 'ያለ ማይክሮፎን የድምፅ ቀረጻና የድምፅ ማስነሻ አይሰሩም።',
   'setup.allow': 'ፍቀድ',
   'setup.recheck': 'እንደገና አረጋግጥ',
-  'setup.blockedHelp': 'በአሳሽዎ ታግዷል። ለመፍቀድ የገጹን ቅንብሮች ይክፈቱ።',
+  'setup.blockedHelp': 'ለመፍቀድ፦ ከድረ-ገጹ አድራሻ አጠገብ ያለውን የመቆለፊያ (🔒) ምልክት ይንኩ → Permissions / Site settings → Allow። በአይፎን፦ Settings → Privacy & Security → Location Services → Safari Websites → While Using። ከዚያ "እንደገና አረጋግጥ" ይጫኑ።',
   'setup.notGuarantee': 'ፈቃድ መስጠት ማንቂያ መድረሱን አያረጋግጥም።',
   'setup.complete': 'ዝግጅቱ ተጠናቋል',
   'setup.finish': 'ወደ ዋና ገጽ',
@@ -607,4 +607,7 @@ export const am: Record<TKey, string> = {
   'comm.pushEnable': 'ማሳወቂያ አብራ',
   'comm.pushDenied': 'ማሳወቂያዎች ታግደዋል። ከአድራሻ አሞሌው አጠገብ ባለው የመቆለፊያ ምልክት ይፍቀዱ።',
   'comm.pushIos': 'በአይፎን፦ Share ይንኩ፣ ከዚያ "Add to Home Screen"፣ ድምፅን ከዚያ ከፍተው ማሳወቂያ ያብሩ።',
+  'setup.locUnavailable': 'ቦታ ተፈቅዷል፣ ግን ስልክዎ እስካሁን ሊያገኝዎ አልቻለም። በስልክዎ Location (GPS) ያብሩ ወይም ወደ መስኮት ይጠጉ፣ ከዚያ እንደገና ይሞክሩ።',
+  'setup.homeWoreda': 'የተለመደው አካባቢዎ (ወረዳ)',
+  'setup.homeWoredaDesc': 'ቦታዎ ሲጠፋ ለSOS ይጠቅማል፣ በአቅራቢያ ያሉ ረዳቶች አካባቢዎን እንዲያዩ።',
 }

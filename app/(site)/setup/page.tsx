@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Loader2, MapPin, Mic } from 'lucide-react'
 import { AuthGuard } from '@/components/layout/auth-guard'
 import { Badge, Button, Card, LinkButton, PageHeader } from '@/components/ui/kit'
 import { useT, type TKey } from '@/lib/i18n'
-import { useDb } from '@/lib/mock-db'
+import { updateDb, useDb } from '@/lib/mock-db'
+import { WOREDAS } from '@/lib/services'
 import { queryPermission, requestLocation, requestMic } from '@/lib/permissions'
 import type { PermissionState } from '@/types'
 
@@ -61,7 +63,38 @@ function Setup() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <PageHeader title={t('setup.title')} subtitle={t('setup.subtitle')} />
-      <PermCard icon={MapPin} title={t('setup.locTitle')} desc={t('setup.locDesc')} denied={t('setup.locDenied')} state={db.permissions.location} onAllow={requestLocation} />
+      <PermCard
+        icon={MapPin}
+        title={t('setup.locTitle')}
+        desc={t('setup.locDesc')}
+        denied={t('setup.locDenied')}
+        state={db.permissions.location}
+        onAllow={async () => {
+          const r = await requestLocation()
+          if (r.unavailable) toast.warning(t('setup.locUnavailable'))
+        }}
+      />
+      {db.permissions.location !== 'granted' && (
+        <Card className="flex flex-col gap-2">
+          <label htmlFor="home-woreda" className="font-semibold">{t('setup.homeWoreda')}</label>
+          <p className="text-sm text-muted-foreground">{t('setup.homeWoredaDesc')}</p>
+          <select
+            id="home-woreda"
+            className="min-h-11 rounded-xl border border-input bg-card px-3"
+            value={db.settings.homeWoreda ?? ''}
+            onChange={(e) =>
+              updateDb((d) => {
+                d.settings.homeWoreda = e.target.value || null
+              })
+            }
+          >
+            <option value="">-</option>
+            {WOREDAS.map((w) => (
+              <option key={w.name} value={w.name}>{w.name}</option>
+            ))}
+          </select>
+        </Card>
+      )}
       <PermCard icon={Mic} title={t('setup.micTitle')} desc={t('setup.micDesc')} denied={t('setup.micDenied')} state={db.permissions.mic} onAllow={requestMic} />
       <p className="text-sm leading-relaxed text-muted-foreground">{t('setup.notGuarantee')}</p>
       <div className="flex flex-col gap-3 sm:flex-row">

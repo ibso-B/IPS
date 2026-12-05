@@ -5,6 +5,7 @@ import type { AlertCase, Helper, NeedType } from '@/types'
 import { generateCaseCode } from './caseCode'
 import { getDb, updateDb } from './mock-db'
 import { requestLocation } from './permissions'
+import { WOREDAS } from './services'
 import { stopActiveRecording } from './recordings'
 import { currentUserId, supabase } from './supabase'
 import { onUserLoaded, toHelper } from './sync'
@@ -34,6 +35,10 @@ export async function createAlert(input: { need: NeedType; audience: AlertCase['
   // Never let the location prompt hold up an SOS: send after 6 s without it (location is added later).
   const loc = await Promise.race([requestLocation(), new Promise<{ coords?: undefined }>((r) => setTimeout(() => r({}), 6000))])
   const pos = loc.coords ?? null
+  // No GPS: use the woreda chosen by hand (centre of the area) so nearby helpers still see it.
+  const home = getDb().settings.homeWoreda
+  const area = !pos && home ? WOREDAS.find((w) => w.name === home) : undefined
+  const approx = pos ?? (area ? { lat: area.lat, lng: area.lng } : null)
   const code = generateCaseCode()
 
   const { data, error } = await supabase
@@ -44,8 +49,8 @@ export async function createAlert(input: { need: NeedType; audience: AlertCase['
       need: input.need,
       region: input.region,
       audience: input.audience,
-      approx_lat: pos ? round3(pos.lat) : null,
-      approx_lng: pos ? round3(pos.lng) : null,
+      approx_lat: approx ? round3(approx.lat) : null,
+      approx_lng: approx ? round3(approx.lng) : null,
       current_radius: 100,
       status: 'active',
     })

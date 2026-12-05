@@ -171,7 +171,7 @@ export const om: Record<TKey, string> = {
   'setup.micDenied': 'Maaykiroofoonii malee waraabbiin sagalee fi kaastuun sagalee hin hojjetan.',
   'setup.allow': 'Hayyami',
   'setup.recheck': 'Irra deebi’ii mirkaneessi',
-  'setup.blockedHelp': 'Biraawuzara keessan keessatti dhorkameera. Hayyamuuf qindaa’ina marsariitii banaa.',
+  'setup.blockedHelp': 'Hayyamuuf: mallattoo cufaa (🔒) teessoo marsariitii bira jiru tuqi → Permissions / Site settings → Allow. iPhone irratti: Settings → Privacy & Security → Location Services → Safari Websites → While Using. Achiis "Irra deebi’ii mirkaneessi" tuqi.',
   'setup.notGuarantee': 'Hayyama kennuun akeekkachiisni akka ga’u hin mirkaneessu.',
   'setup.complete': 'Qophiin xumurameera',
   'setup.finish': 'Gara daashboordii',
@@ -607,4 +607,7 @@ export const om: Record<TKey, string> = {
   'comm.pushEnable': 'Beeksisa bani',
   'comm.pushDenied': 'Beeksisni dhorkameera. Mallattoo cufaa teessoo bira jiru irraa hayyami.',
   'comm.pushIos': 'iPhone irratti: Share tuqi, achiis "Add to Home Screen", DIMTS achi irraa banii beeksisa bani.',
+  'setup.locUnavailable': 'Bakki hayyamameera, garuu bilbilli kee ammallee si argachuu hin dandeenye. Location (GPS) bilbila irratti bani ykn foddaa bira dhihaadhu, achiis irra deebi’ii yaali.',
+  'setup.homeWoreda': 'Naannoo kee isa baramaa (aanaa)',
+  'setup.homeWoredaDesc': 'Yeroo bakki kee cufamu SOS-iif fayyada, akka gargaartonni dhihoo naannoo kee argan.',
 }

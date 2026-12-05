@@ -13,19 +13,25 @@ export async function queryPermission(kind: 'location' | 'mic'): Promise<Permiss
     const r = await navigator.permissions.query({ name: (kind === 'location' ? 'geolocation' : 'microphone') as PermissionName })
     if (r.state === 'granted') return save(kind, 'granted')
     if (r.state === 'denied') return save(kind, 'denied')
-    return null
+    // "prompt": not decided in the browser, so clear an old "blocked" left over from a failed attempt.
+    return save(kind, 'unknown')
   } catch {
     return null
   }
 }
 
-export function requestLocation(): Promise<{ state: PermissionState; coords?: { lat: number; lng: number } }> {
+export function requestLocation(): Promise<{ state: PermissionState; coords?: { lat: number; lng: number }; unavailable?: boolean }> {
   return new Promise((resolve) => {
     if (!('geolocation' in navigator)) return resolve({ state: save('location', 'unsupported') })
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ state: save('location', 'granted'), coords: { lat: p.coords.latitude, lng: p.coords.longitude } }),
-      () => resolve({ state: save('location', 'denied') }),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+      (e) =>
+        // Code 1 = the person or browser refused. Codes 2/3 = allowed, but no position yet
+        // (GPS off, indoors, device Location Services off): don't call that "blocked".
+        e.code === 1
+          ? resolve({ state: save('location', 'denied') })
+          : resolve({ state: save('location', 'granted'), unavailable: true }),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
     )
   })
 }

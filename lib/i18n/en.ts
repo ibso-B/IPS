@@ -169,7 +169,7 @@ export const en = {
   'setup.micDenied': 'Without the microphone, audio recording and the sound trigger will not work.',
   'setup.allow': 'Allow',
   'setup.recheck': 'Check again',
-  'setup.blockedHelp': 'Blocked in your browser. Open site settings to allow it.',
+  'setup.blockedHelp': 'To allow it: tap the lock (🔒) or settings icon next to the web address → Permissions / Site settings → Allow. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using. Then press "Check again".',
   'setup.notGuarantee': 'Granting permissions does not guarantee that an alert will be delivered.',
   'setup.complete': 'Setup complete',
   'setup.finish': 'Go to dashboard',
@@ -605,6 +605,9 @@ export const en = {
   'comm.pushEnable': 'Turn on notifications',
   'comm.pushDenied': 'Notifications are blocked. Allow them from the lock icon next to the address bar.',
   'comm.pushIos': 'On iPhone: tap Share, then "Add to Home Screen", open DIMTS from there and turn on notifications.',
+  'setup.locUnavailable': 'Location is allowed, but your phone could not find you yet. Turn on Location (GPS) on your phone, or move near a window, then try again.',
+  'setup.homeWoreda': 'Your usual area (woreda)',
+  'setup.homeWoredaDesc': 'Used for SOS when your location is off, so nearby helpers still see your area.',
 }
 
 export type TKey = keyof typeof en
